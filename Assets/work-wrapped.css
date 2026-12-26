@@ -112,3 +112,6 @@ html:has(.wrapped-page),.wrapped-page{height:100%;overflow:hidden;overscroll-beh
 
 .story-count small{display:block;margin-top:5px;color:#a8a1ae;font-size:7px;font-weight:800;letter-spacing:.12em;text-align:right;white-space:nowrap}
 .story-controls #nextStory.is-counting{border:2px solid transparent;background:linear-gradient(#ff7042,#ff7042) padding-box,conic-gradient(#fff var(--auto-progress,0%),rgba(255,255,255,.3) 0) border-box}
+
+/* Opening slide: size the type to the window height too, so nothing overlaps on short screens. */
+@media(min-width:761px){.opening-inner .opening-name{font-size:clamp(75px,min(17vw,21vh),218px)}.opening-inner h1{font-size:clamp(38px,min(6.4vw,9vh),83px)}.opening-inner .scroll-cue{bottom:-22px}}
