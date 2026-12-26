@@ -5,7 +5,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Shape, Path, ExtrudeGeometry, CylinderGeometry, ConeGeometry,
   EdgesGeometry, BufferGeometry, Float32BufferAttribute, Mesh, LineSegments, MeshStandardMaterial, MeshBasicMaterial,
   LineBasicMaterial, HemisphereLight, DirectionalLight, Plane, Vector3, Color, BackSide, FrontSide, PlaneGeometry,
-  ShaderMaterial, GridHelper, MathUtils
+  ShaderMaterial, GridHelper, MathUtils, Vector2, Raycaster
 } from 'three';
 
 const { clamp, lerp, smoothstep } = MathUtils;
@@ -146,20 +146,82 @@ function start() {
   const body = new Mesh(new CylinderGeometry(.34, .34, .75, 28).translate(0, .87, 0), new MeshStandardMaterial({ color: '#e9ecf7', roughness: .5 }));
   nozzle.add(tip, body); part.add(nozzle);
 
+  /* ---------- reactive sheet ---------- */
+  // A mesh surface under the part, coloured like a stress plot. The pointer presses into it; clicks send ripples.
+  const sheet = new Mesh(new PlaneGeometry(64, 64, 120, 120).rotateX(-Math.PI / 2), new ShaderMaterial({
+    uniforms: {
+      uT: { value: 0 }, uP: { value: new Vector2(40, 40) }, uPress: { value: 0 }, uShow: { value: 1 }, uBg: shared.uBg,
+      uRip: { value: [0, 1, 2].map(() => new Vector3(0, 0, -99)) }, uRes: { value: new Vector2(1, 1) }, uWide: { value: 1 }
+    },
+    vertexShader: `
+      uniform float uT, uPress, uShow; uniform vec2 uP; uniform vec3 uRip[3];
+      varying vec2 vG; varying float vH, vHot;
+      void main() {
+        vec2 g = position.xz; float r = length(g), h, d = distance(g, uP);
+        h = .55 * sin(g.x * .42 + uT * .5) * cos(g.y * .36 - uT * .38) + .3 * sin((g.x + g.y) * .3 - uT * .62);
+        vHot = exp(-d * d * .16) * uPress;
+        h -= vHot * 1.9;
+        for (int i = 0; i < 3; i++) {
+          float a = uT - uRip[i].z, x = distance(g, uRip[i].xy) - a * 6.5;
+          float w = exp(-x * x * .55) * exp(-a * .85) * step(0., a);
+          h += w * 1.15; vHot += w * .55;
+        }
+        h *= smoothstep(3.4, 7.5, r);
+        vG = g; vH = h;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(g.x, h * uShow - .1, g.y, 1.);
+      }`,
+    fragmentShader: `
+      uniform vec3 uBg; uniform vec2 uRes; uniform float uShow, uWide;
+      varying vec2 vG; varying float vH, vHot;
+      float grid(vec2 p, float w) { vec2 f = fwidth(p), g = abs(fract(p - .5) - .5) / f; return 1. - min(min(g.x, g.y) / w, 1.); }
+      void main() {
+        vec2 s = gl_FragCoord.xy / uRes;
+        float text = uWide > .5 ? 1. - smoothstep(.3, .56, s.x) : 1. - smoothstep(.42, .62, s.y);
+        float hot = clamp(vHot, 0., 1.) * mix(1., .44, text);
+        vec3 c = mix(uBg, vec3(.02, .2, .62), smoothstep(.0, -.95, vH) * .8);
+        c = mix(c, vec3(.13, .52, 1.), smoothstep(.0, 1., vH) * mix(.75, .12, text));
+        c = mix(c, vec3(.36, .2, .78), smoothstep(.1, .45, hot) * .85);
+        c = mix(c, vec3(1., .357, .122), smoothstep(.36, .82, hot));
+        float line = grid(vG, 1.1) * .3 + grid(vG / 4., 1.4) * .22;
+        c = mix(c, vec3(1.), line * mix(1., .3, text) * (.75 + hot));
+        gl_FragColor = vec4(mix(uBg, c, uShow), 1.);
+      }`
+  }));
+  sheet.renderOrder = 1; // after the part, so hidden pixels are skipped
+  scene.add(sheet);
+  const su = sheet.material.uniforms;
+  const ray = new Raycaster(), ground = new Plane(new Vector3(0, 1, 0), .1), hit = new Vector3(), aim = new Vector2(), goal = new Vector2(40, 40);
+  let press = 0, clock = 0, slot = 0, landed = false;
+  const find = e => {
+    const r = canvas.getBoundingClientRect();
+    aim.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+    ray.setFromCamera(aim, camera);
+    return ray.ray.intersectPlane(ground, hit);
+  };
+  const ripple = (x, z) => { su.uRip.value[slot++ % 3].set(x, z, clock); };
+  if (!still.matches) {
+    stage.addEventListener('pointermove', e => { if (find(e)) { if (press < .02) su.uP.value.set(hit.x, hit.z); goal.set(hit.x, hit.z); press = 1; } }, { passive: true });
+    stage.addEventListener('pointerleave', () => { press = 0; });
+    stage.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') press = 0; });
+    stage.addEventListener('pointercancel', () => { press = 0; });
+    stage.addEventListener('pointerdown', e => { if (!e.target.closest('a, button') && find(e)) ripple(hit.x, hit.z); });
+  }
+
   /* ---------- size ---------- */
-  let vw = 0, vh = 0;
+  let vw = 0, vh = 0, quality = 1, slow = 0, seen = 0;
   const size = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || (w === vw && h === vh)) return;
     vw = w; vh = h;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, wide.matches ? 2 : 1.75));
+    renderer.setPixelRatio(Math.max(.8, Math.min(devicePixelRatio, 1.75) * quality));
     renderer.setSize(w, h, false);
+    renderer.getDrawingBufferSize(su.uRes.value); su.uWide.value = wide.matches ? 1 : 0;
     camera.aspect = w / h;
     const fit = wide.matches ? Math.max(20.5, 33 / camera.aspect) : Math.max(34, 17.6 / camera.aspect);
     camera.position.set(-.62, .62, .72).normalize().multiplyScalar(fit);
     camera.lookAt(0, .75, 0);
     if (wide.matches) camera.setViewOffset(w, h, -w * .235, -h * .02, w, h);
-    else camera.setViewOffset(w, h, 0, h * .21, w, h);
+    else camera.setViewOffset(w, h, 0, h * .225, w, h);
     camera.updateProjectionMatrix();
   };
 
@@ -220,6 +282,8 @@ function start() {
     caps.forEach(m => { m.visible = cut; });
     shared.uLayers.value = print;
 
+    // The sheet is lively in the hero, quieter behind the steps, and gone on the print bed.
+    su.uShow.value = Math.max(hero, (1 - print) * .42) * a; sheet.visible = su.uShow.value > .01; su.uT.value = clock;
     bed.material.opacity = print * .8; bed.visible = print > .01;
     shade.uniforms.k.value = a * (1 - print); shadow.visible = print < .99;
     nozzle.visible = print > .3 && q[3] < .995;
@@ -238,6 +302,8 @@ function start() {
     raf = 0;
     if (!on) return;
     const dt = Math.min(50, now - last || 16); last = now;
+    // Below about 26 frames a second, draw fewer pixels (two steps at most). A steady 30 is left alone.
+    if (++seen > 40 && quality > .6) { slow = slow * .92 + (dt > 38 ? .08 : 0); if (slow > .6) { quality *= .75; vw = 0; slow = 0; seen = 0; } }
     size();
     const t = read();
     if (still.matches) { pos = Math.round(t.pos); q = [0, .7, 1, .55, 1]; intro = 1; }
@@ -245,6 +311,9 @@ function start() {
       const k = 1 - Math.exp(-dt / 90);
       pos += (t.pos - pos) * k; q = q.map((v, i) => v + (t.q[i] - v) * k);
       first ||= now; intro = Math.min(1, (now - first) / 1900);
+      clock += dt / 1000;
+      su.uP.value.lerp(goal, 1 - Math.exp(-dt / 130)); su.uPress.value += (press - su.uPress.value) * (1 - Math.exp(-dt / 220));
+      if (!landed && intro > .97) { landed = true; ripple(0, 0); }
       if (!drag) { vel *= Math.exp(-dt / 500); spin += vel * dt; if (Math.abs(vel) < 2e-5) spin += Math.sin(now * .0005) * dt * .00005; }
     }
     draw(now);
