@@ -118,9 +118,8 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
 
 /* About */
 .about { display: grid; grid-template-columns: 5fr 7fr; gap: 0; padding: 0; background: var(--iron); }
-.portrait { position: relative; min-height: 640px; overflow: hidden; background: radial-gradient(60% 50% at 52% 40%, #4d3a2d, #11100e); }
-.portrait img { position: absolute; left: 50%; bottom: 0; height: 93%; width: auto; max-width: none; transform: translateX(-50%); filter: grayscale(.85) sepia(.18) contrast(1.08) brightness(.9); -webkit-mask: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); }
-.portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .portrait.live canvas { opacity: 1; } .portrait.live img { visibility: hidden; }
+.portrait { align-self: center; justify-self: end; width: min(100% - var(--gut), 460px); aspect-ratio: 4 / 5; margin: 72px 0; border-radius: 10px; overflow: hidden; background: radial-gradient(75% 60% at 50% 38%, #e9e2d8, #b9aea1 70%, #978b7e); }
+.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .about > div:last-child { padding: clamp(64px, 8vw, 128px) var(--side) clamp(64px, 8vw, 128px) clamp(28px, 6vw, 100px); }
 .about .lead { margin: 28px 0 20px; } .about h3 { margin: 48px 0 14px; }
 dl > div { display: grid; grid-template-columns: 1fr auto; gap: 0 20px; padding: 18px 0; border-top: 1px solid var(--rule); }
@@ -158,7 +157,7 @@ footer.band { display: flex; justify-content: space-between; align-items: center
   .thesis .control { grid-template-columns: auto minmax(0, 1fr); } .control output { grid-column: 1 / -1; }
   .render { flex-direction: column; align-items: stretch; background: radial-gradient(80% 50% at 50% 30%, #d8cfc2 0, #9a8d7e 36%, #4b423a 74%, var(--iron) 100%); } .render img { width: 100%; padding: 18px; }
   .drowsy, .records { grid-column: 1 / -1; }
-  .photo { height: 92vw; } .portrait { min-height: 0; height: min(118vw, 680px); } .about > div:last-child { padding: 64px var(--gut); }
+  .photo { height: 92vw; } .portrait { justify-self: start; width: min(100% - 2 * var(--gut), 420px); margin: 64px var(--gut) 0; } .about > div:last-child { padding: 64px var(--gut); }
   .logos { grid-template-columns: repeat(4, 1fr); gap: 20px 12px; font-size: .92rem; }
 }
 @media (max-width: 480px) {
