@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Al Amin Khan Nafim, mechanical design engineer</title>
   <meta name="description" content="Mechanical design engineer in Dhaka. SolidWorks CAD, enclosures, 3D-printed prototypes and heat transfer research. Currently in R&amp;D at Robonexus, Dekko ISHO Group." />
-  <meta name="theme-color" content="#0d5be1" />
+  <meta name="theme-color" content="#060b26" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Al Amin Khan Nafim, mechanical design engineer" />
   <meta property="og:description" content="From rough idea to CAD model to printed prototype. Mechanical design and product development in Dhaka." />
@@ -15,7 +15,7 @@
   <link rel="icon" href="Assets/icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..700&family=Red+Hat+Text:wght@400..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="Assets/site.css" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -37,21 +37,32 @@
     <div class="stage">
       <div class="track"><div class="view"><canvas id="part" aria-hidden="true"></canvas></div></div>
 
+      <nav class="rail" aria-label="Process">
+        <div>
+          <a href="#step-1"><span>Model</span></a>
+          <a href="#step-2"><span>Fit</span></a>
+          <a href="#step-3"><span>Print</span></a>
+          <a href="#step-4"><span>Revise</span></a>
+        </div>
+      </nav>
+
       <section class="step hero">
         <div class="words">
-          <h1><span>Al Amin</span> <span>Khan</span> <span>Nafim</span></h1>
+          <h1><span>Al Amin</span> <span>Khan Nafim</span></h1>
+          <div class="intro">
           <p class="lead">Mechanical design engineer in R&amp;D at Robonexus, Dhaka.</p>
           <p>I take products from rough idea to CAD model to printed prototype, and refine them until every part fits and can actually be made.</p>
           <p class="actions">
-            <a class="button" href="#projects">See projects</a>
+            <a class="button" href="#projects">See projects<i aria-hidden="true"></i></a>
             <a class="button line" href="Assets/CV_of_Al_Amin_Khan_Nafim.pdf" download>Download CV</a>
           </p>
+          </div>
         </div>
         <img class="still" src="Assets/model2.png" width="1222" height="801" loading="lazy" alt="SolidWorks view of a machined block with a slot, two holes and pins" />
-        <div class="grip" tabindex="0" role="img" aria-label="3D model of a machined block with a slot, two counterbored holes and two pins. Drag, or use the left and right arrow keys, to turn it."><span>Drag to turn</span></div>
+        <div class="grip" tabindex="0" role="img" aria-label="3D model of a machined block with a slot, two counterbored holes and two pins. Drag, or use the left and right arrow keys, to turn it."><span>Drag to turn. Click the surface.</span></div>
       </section>
 
-      <section class="step" aria-labelledby="s1">
+      <section class="step" id="step-1" aria-labelledby="s1">
         <div class="words">
           <h2 id="s1">Model it</h2>
           <p>A concept becomes a 3D CAD model with real dimensions, clearances and assembly order.</p>
@@ -66,21 +77,21 @@
         </div>
       </section>
 
-      <section class="step" aria-labelledby="s2">
+      <section class="step" id="step-2" aria-labelledby="s2">
         <div class="words">
           <h2 id="s2">Check the fit</h2>
           <p>I look at how the pieces go together, then inside them. A section cut shows what the outside hides: wall thickness, clearance, and whether a part can be made at all.</p>
         </div>
       </section>
 
-      <section class="step tall" aria-labelledby="s3">
+      <section class="step tall" id="step-3" aria-labelledby="s3">
         <div class="words">
           <h2 id="s3">Print it</h2>
           <p>I prepare the model for 3D printing and build a prototype I can hold, measure and assemble.</p>
         </div>
       </section>
 
-      <section class="step" aria-labelledby="s4">
+      <section class="step" id="step-4" aria-labelledby="s4">
         <div class="words">
           <h2 id="s4">Revise it</h2>
           <p>The prototype shows what needs to change. I update the model, compare it with the last version, and go again.</p>
@@ -126,24 +137,47 @@
       </div>
     </section>
 
-    <section class="band work" aria-label="More projects">
-      <article class="render">
-        <img src="Assets/model2.png" width="1222" height="801" loading="lazy" alt="SolidWorks view of a grey machined block with a slot, two countersunk holes and cylindrical pins" />
+    <section class="band work" aria-labelledby="work-t">
+      <h2 id="work-t">More projects</h2>
+      <article class="tile render">
+        <img src="Assets/model2.png" width="1222" height="801" loading="lazy" alt="SolidWorks view of a grey machined block with a slot, two rounded holes and cylindrical pins" />
         <div>
           <h3>SolidWorks assembly</h3>
           <p>The original of the part you scrolled through. Modelled in SolidWorks 2021 using engineering drawing standards, GD&amp;T and assembly modelling.</p>
         </div>
       </article>
-      <article>
-        <h3>Driver drowsiness detector</h3>
-        <p class="where">Hardware, 2023</p>
-        <p>An Arduino Uno system that reads sensors in real time and sounds an alert when a driver shows signs of fatigue.</p>
+      <article class="tile eye" id="eye">
+        <div class="demo">
+          <svg viewBox="0 0 320 180" aria-hidden="true">
+            <defs>
+              <clipPath id="lids"><path id="lid-shape" d="M20 90Q160 -20 300 90Q160 200 20 90Z" /></clipPath>
+              <radialGradient id="iris"><stop offset=".3" stop-color="#7db4ff" /><stop offset="1" stop-color="#1450d8" /></radialGradient>
+            </defs>
+            <g clip-path="url(#lids)"><rect width="320" height="180" fill="#eef2fb" /><g id="gaze"><circle cx="160" cy="90" r="46" fill="url(#iris)" /><circle cx="160" cy="90" r="20" fill="#060b26" /><circle cx="174" cy="76" r="7" fill="#fff" /></g></g>
+            <path id="lid-line" d="M20 90Q160 -20 300 90Q160 200 20 90Z" fill="none" stroke="currentColor" stroke-width="3" />
+          </svg>
+          <button type="button" class="button line" id="doze">Hold to close the eye</button>
+          <p id="eye-out" role="status">Awake</p>
+        </div>
+        <div>
+          <h3>Driver drowsiness detector</h3>
+          <p class="where">Hardware, 2023</p>
+          <p>An Arduino Uno system that reads sensors in real time and raises an alert when a driver shows signs of fatigue. The eye above illustrates the idea.</p>
+        </div>
       </article>
-      <article>
-        <h3>Student record manager</h3>
-        <p class="where">Python, 2024</p>
-        <p>A command-line app to add, view, search and delete student records.</p>
-        <p><a href="https://github.com/alaminnafim/student-management-system" target="_blank" rel="noopener noreferrer">View the code on GitHub</a></p>
+      <article class="tile records">
+        <div class="demo">
+          <label for="find">Search sample records</label>
+          <input id="find" type="search" placeholder="Name or ID" autocomplete="off" />
+          <ul id="rows"></ul>
+          <p class="sr" id="rows-out" role="status"></p>
+        </div>
+        <div>
+          <h3>Student record manager</h3>
+          <p class="where">Python, 2024</p>
+          <p>A command-line app to add, view, search and delete student records. The search above is a small web version with sample names.</p>
+          <p><a href="https://github.com/alaminnafim/student-management-system" target="_blank" rel="noopener noreferrer">View the code on GitHub</a></p>
+        </div>
       </article>
     </section>
 
