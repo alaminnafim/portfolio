@@ -6,6 +6,7 @@ import {
   MeshStandardMaterial, MeshBasicMaterial, ShaderMaterial, DirectionalLight, HemisphereLight, Color, DoubleSide,
   PMREMGenerator, ACESFilmicToneMapping, PCFShadowMap, MathUtils, AdditiveBlending
 } from 'three';
+import './models.js';
 
 const { clamp, lerp } = MathUtils;
 const hero = document.querySelector('.hero');

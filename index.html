@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="Assets/site.css?v=10" />
+  <link rel="stylesheet" href="Assets/site.css?v=13" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -93,15 +93,44 @@
       </div>
     </section>
 
+    <section class="band models" id="models" aria-labelledby="models-t">
+      <h2 id="models-t">SolidWorks projects</h2>
+      <p class="lead">My own CAD models. Pick one and drag to turn it.</p>
+      <div class="stage">
+        <canvas tabindex="0" role="img" aria-label="3D model of the selected project. Drag, or use the arrow keys, to turn it."></canvas>
+        <p role="status"></p>
+        <div class="open" hidden><label for="open">Cut open</label><input id="open" type="range" min="0" max="100" value="0" /></div>
+      </div>
+      <ul class="picks">
+        <li data-item="engine">
+          <button type="button" data-model="engine" aria-expanded="false"><b>Engine cover</b><span>131 × 108 × 80 mm</span></button>
+          <p>Stacked cooling fins, a stepped bore and angled ports, built from revolved and extruded features. Cut it open to see the inside.</p>
+        </li>
+        <li data-item="gripper">
+          <button type="button" data-model="gripper" aria-expanded="false"><b>Gripper assembly</b><span>8 components</span></button>
+          <p>A CSWA practice assembly: body, two arms, grips and pins, joined with concentric and coincident mates, with a drawing and bill of materials.</p>
+        </li>
+        <li data-item="gear">
+          <button type="button" data-model="gear" aria-expanded="false"><b>Helical bevel gear</b><span>170 × 170 × 258 mm</span></button>
+          <p>Curved teeth lofted from the blank and patterned around the axis, with a splined shaft in the same part.</p>
+        </li>
+        <li data-item="valve">
+          <button type="button" data-model="valve" aria-expanded="false"><b>Flanged multi-port valve</b><span>110 × 115 × 91 mm</span></button>
+          <p>A valve body with a round flange, a square base and a threaded port. Cut it open to follow the connected passages.</p>
+        </li>
+        <li data-item="bracket">
+          <button type="button" data-model="bracket" aria-expanded="false"><b>Sheet metal bracket</b><span>90 × 90 × 90 mm</span></button>
+          <p>Folded from one flat sheet, with mounting holes, broken corners and a round vent.</p>
+        </li>
+        <li data-item="rim">
+          <button type="button" data-model="rim" aria-expanded="false"><b>Wheel rim</b><span>520 mm across</span></button>
+          <p>A revolved barrel with split spokes patterned around the hub, using surfaces, thickening and fillets.</p>
+        </li>
+      </ul>
+    </section>
+
     <section class="band work" aria-labelledby="work-t">
       <h2 id="work-t">More projects</h2>
-      <article class="tile render">
-        <img src="Assets/model2-cut.png" width="1222" height="801" loading="lazy" alt="SolidWorks view of a grey machined block with a slot, two rounded holes and cylindrical pins" />
-        <div>
-          <h3>SolidWorks assembly</h3>
-          <p>A block and base plate with two pins, modelled in SolidWorks 2021 using engineering drawing standards, GD&amp;T and assembly modelling.</p>
-        </div>
-      </article>
       <article class="tile drowsy" id="drowsy">
         <div class="demo">
           <div class="dash">
@@ -229,6 +258,6 @@
   <footer class="band"><p>Al Amin Khan Nafim, 2026</p><a href="#top">Back to top</a></footer>
 
   <script src="Assets/site.js?v=5" defer></script>
-  <script src="Assets/rotor.js?v=5" defer></script>
+  <script src="Assets/rotor.js?v=8" defer></script>
 </body>
 </html>
