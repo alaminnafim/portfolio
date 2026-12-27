@@ -3,24 +3,15 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Navigation: clear over the 3D stage, solid after it, and it marks the current section.
-  const bar = $('.bar'), stage = $('.stage');
+  const bar = $('.bar'), hero = $('.hero');
   const links = [...document.querySelectorAll('.bar nav a')];
   const targets = links.map(a => $(a.getAttribute('href')));
-  const rail = $('.rail'), rails = [...rail.querySelectorAll('a')], steps = rails.map(a => $(a.getAttribute('href')));
   let queued = false;
   const onScroll = () => {
     queued = false;
-    bar.classList.toggle('solid', stage.getBoundingClientRect().bottom < 64);
+    bar.classList.toggle('solid', hero.getBoundingClientRect().bottom < 64);
     let now = -1;
     targets.forEach((t, i) => { if (t.getBoundingClientRect().top < innerHeight * .4) now = i; });
-    // Process navigator: fills as each step passes.
-    const vh = innerHeight; let live = -1;
-    steps.forEach((s, i) => {
-      const b = s.getBoundingClientRect(), k = Math.min(1, Math.max(0, (vh * .5 - b.top) / b.height));
-      rails[i].style.setProperty('--k', k); if (k > 0 && k < 1) live = i;
-    });
-    rail.classList.toggle('on', steps[0].getBoundingClientRect().top < vh * .5 && stage.getBoundingClientRect().bottom > vh * .9);
-    rails.forEach((a, i) => i === live ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'));
     links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   };
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -40,7 +31,7 @@
 
   // Heat exchanger: balanced counterflow, effectiveness = NTU / (1 + NTU).
   const cv = $('#flow'), g = cv.getContext('2d'), rate = $('#rate'), out = $('#flow-out');
-  const HOT = [255, 104, 38], MID = [122, 70, 190], COLD = [24, 92, 240], LANES = 8;
+  const HOT = [255, 104, 38], MID = [150, 92, 78], COLD = [44, 112, 148], LANES = 8;
   let w = 0, h = 0, eff = .7, speed = 1, dots = [], on = false, raf = 0, last = 0;
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const heat = t => { const c = t > .5 ? mix(MID, HOT, (t - .5) * 2) : mix(COLD, MID, t * 2); return `rgb(${c})`; };
@@ -74,10 +65,10 @@
       g.strokeStyle = `rgba(255,255,255,${.25 + p.v * .4})`;
       g.beginPath(); g.moveTo(x - dir * n, y(x - dir * n)); g.lineTo(x - dir * n / 2, y(x - dir * n / 2)); g.lineTo(x, y(x)); g.stroke();
     }
-    g.fillStyle = '#060b26';
+    g.fillStyle = '#110f0e';
     for (let i = 0; i <= LANES; i++) g.fillRect(0, i * lh - 2, w, 4);
     g.fillStyle = '#fff';
-    g.font = '600 15px "Red Hat Text", Arial, sans-serif'; g.textBaseline = 'middle';
+    g.font = '600 15px "Host Grotesk", Arial, sans-serif'; g.textBaseline = 'middle';
     const pad = Math.max(20, w * .05);
     g.textAlign = 'left'; g.fillText('Hot in', pad, lh * .5); g.fillText('Cold out', pad, lh * 1.5);
     g.textAlign = 'right'; g.fillText('Hot out', w - pad, lh * .5); g.fillText('Cold in', w - pad, lh * 1.5);
@@ -94,39 +85,48 @@
   if (!calm) { const seen = new IntersectionObserver(e => { on = e[e.length - 1].isIntersecting; if (on && !raf) { last = 0; raf = requestAnimationFrame(run); } }); seen.observe(cv); }
   document.fonts?.ready.then(() => { if (!raf) paint(); });
 
-  // Drowsiness demo: hold the eye shut for 1.2 seconds and it raises the alert.
-  const eye = $('#eye'), gaze = $('#gaze'), doze = $('#doze'), eyeOut = $('#eye-out');
-  const shapes = [$('#lid-shape'), $('#lid-line')];
-  let shut = 0, held = false, since = 0, lidRaf = 0;
-  const lids = t => {
-    lidRaf = 0;
-    shut += ((held ? 1 : 0) - shut) * (calm ? 1 : .22);
-    const up = -20 + 128 * shut, down = 200 - 92 * shut;
-    shapes.forEach(p => p.setAttribute('d', `M20 90Q160 ${up} 300 90Q160 ${down} 20 90Z`));
-    if (held) {
-      const s = (t - since) / 1000, alert = s > 1.2;
-      eye.classList.toggle('alert', alert);
-      const say = alert ? 'Alert: eyes closed too long' : 'Eyes closed';
-      if (eyeOut.textContent !== say) eyeOut.textContent = say;
+  // Drowsiness demo: an alertness signal runs like a monitor. Hold the button, it sinks, and the alarm trips below the line.
+  const drowsy = $('#drowsy'), doze = $('#doze'), say = $('#drowsy-out'), tr = $('#trace'), c = tr.getContext('2d');
+  const N = 220, LIMIT = .38, sig = Array.from({ length: N }, (_, i) => .8 + Math.sin(i * .31) * .03);
+  let held = false, level = .8, alarm = false, live = false, tRaf = 0, tLast = 0, acc = 0, step = 0;
+  const plot = () => {
+    const d = Math.min(devicePixelRatio, 2), W = tr.clientWidth, H = tr.clientHeight;
+    if (tr.width !== Math.round(W * d) || tr.height !== Math.round(H * d)) { tr.width = Math.round(W * d); tr.height = Math.round(H * d); }
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
+    const y = v => H - 8 - v * (H - 16), ink = alarm ? '#1a0f0a' : '#ff5b1f', faint = alarm ? 'rgba(26,15,10,.5)' : 'rgba(241,238,232,.4)';
+    c.strokeStyle = faint; c.lineWidth = 1; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(0, y(LIMIT)); c.lineTo(W, y(LIMIT)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = alarm ? '#1a0f0a' : '#b3aca0'; c.font = '14px "Host Grotesk", Arial, sans-serif'; c.fillText('Alarm level', 0, y(LIMIT) + 19);
+    const x = i => i / (N - 1) * (W - 8);
+    c.beginPath(); sig.forEach((v, i) => i ? c.lineTo(x(i), y(v)) : c.moveTo(0, y(v)));
+    c.strokeStyle = ink; c.lineWidth = 2.5; c.lineJoin = 'round'; c.stroke();
+    c.lineTo(x(N - 1), H); c.lineTo(0, H); c.closePath();
+    const f = c.createLinearGradient(0, 0, 0, H); f.addColorStop(0, alarm ? 'rgba(26,15,10,.28)' : 'rgba(255,91,31,.3)'); f.addColorStop(1, 'rgba(255,91,31,0)'); c.fillStyle = f; c.fill();
+    c.beginPath(); c.arc(x(N - 1), y(sig[N - 1]), 5, 0, 7); c.fillStyle = ink; c.fill();
+  };
+  const beat = t => {
+    tRaf = 0; if (!live && !held && level > .79) return;
+    acc += Math.min(60, t - tLast || 16); tLast = t;
+    while (acc > 22) {
+      acc -= 22; step++;
+      level += ((held ? .12 : .8) - level) * (held ? .022 : .06);
+      const blink = step % 96 < 5 && level > .6 ? -.22 : 0;
+      sig.push(Math.max(.03, level + blink + Math.sin(step * .31) * .02 + (Math.random() - .5) * .03)); sig.shift();
     }
-    if (held || shut > .004) lidRaf = requestAnimationFrame(lids);
+    const now = level < LIMIT;
+    if (now !== alarm) { alarm = now; drowsy.classList.toggle('alert', alarm); }
+    const text = alarm ? 'Alarm: wake up' : held ? 'Getting drowsy' : 'Driver alert';
+    if (say.textContent !== text) say.textContent = text;
+    plot(); tRaf = requestAnimationFrame(beat);
   };
-  const hold = on => {
-    if (held === on) return;
-    held = on; since = performance.now();
-    if (!on) { eye.classList.remove('alert'); eyeOut.textContent = 'Awake'; }
-    if (!lidRaf) lidRaf = requestAnimationFrame(lids);
-  };
+  const go = () => { if (!tRaf) { tLast = 0; tRaf = requestAnimationFrame(beat); } };
+  const hold = on => { if (held !== on) { held = on; go(); } };
   doze.addEventListener('pointerdown', e => { doze.setPointerCapture(e.pointerId); hold(true); });
   ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(n => doze.addEventListener(n, () => hold(false)));
   doze.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true); } });
   doze.addEventListener('keyup', () => hold(false));
   doze.addEventListener('contextmenu', e => e.preventDefault());
-  if (!calm) eye.addEventListener('pointermove', e => {
-    const b = gaze.ownerSVGElement.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, (e.clientX - b.left) / b.width * 2 - 1)), y = Math.max(-1, Math.min(1, (e.clientY - b.top) / b.height * 2 - 1));
-    gaze.style.transform = `translate(${x * 52}px, ${y * 16}px)`;
-  });
+  new ResizeObserver(plot).observe(tr);
+  if (!calm) new IntersectionObserver(e => { live = e[e.length - 1].isIntersecting; if (live) go(); }).observe(tr);
 
   // Record search demo
   const people = [['1001', 'Ayesha Rahman'], ['1002', 'Imran Hossain'], ['1003', 'Nusrat Jahan'], ['1004', 'Tanvir Ahmed'], ['1005', 'Farhana Akter'], ['1006', 'Rafiul Islam']];
