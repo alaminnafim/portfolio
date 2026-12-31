@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="Assets/site.css?v=13" />
+  <link rel="stylesheet" href="Assets/site.css?v=14" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -99,9 +99,13 @@
       <div class="stage">
         <canvas tabindex="0" role="img" aria-label="3D model of the selected project. Drag, or use the arrow keys, to turn it."></canvas>
         <p role="status"></p>
-        <div class="open" hidden><label for="open">Cut open</label><input id="open" type="range" min="0" max="100" value="0" /></div>
+        <div class="open" hidden><label for="open">Cut open</label><input id="open" type="range" min="0" max="100" value="0" /><button type="button" class="spin" hidden>Pause</button></div>
       </div>
       <ul class="picks">
+        <li data-item="jet">
+          <button type="button" data-model="jet" aria-expanded="false"><b>Jet engine concept</b><span>3 components</span></button>
+          <p>A casing with a 30-blade front fan and a 25-blade rear rotor on one shaft. Cut the casing open to watch them turn together.</p>
+        </li>
         <li data-item="engine">
           <button type="button" data-model="engine" aria-expanded="false"><b>Engine cover</b><span>131 × 108 × 80 mm</span></button>
           <p>Stacked cooling fins, a stepped bore and angled ports, built from revolved and extruded features. Cut it open to see the inside.</p>
@@ -258,6 +262,6 @@
   <footer class="band"><p>Al Amin Khan Nafim, 2026</p><a href="#top">Back to top</a></footer>
 
   <script src="Assets/site.js?v=5" defer></script>
-  <script src="Assets/rotor.js?v=8" defer></script>
+  <script src="Assets/rotor.js?v=10" defer></script>
 </body>
 </html>

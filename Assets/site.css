@@ -111,6 +111,7 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
 .stage [role=status] { position: absolute; inset: 24px 24px auto; pointer-events: none; }
 .open { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; width: min(400px, 100% - 32px); padding: 8px 20px; border-radius: 8px; background: rgb(17 15 14 / .82); } .open[hidden] { display: none; }
 .open label { white-space: nowrap; font-weight: 500; } .open input { flex: 1; accent-color: var(--orange); height: 36px; }
+.spin { min-width: 74px; padding: 7px 12px; border: 1px solid var(--rule); border-radius: 6px; background: none; color: inherit; font: inherit; font-size: .94rem; cursor: pointer; } .spin:hover { border-color: var(--orange); }
 .picks { list-style: none; padding: 0; align-self: center; } .picks li { border-top: 1px solid var(--rule); } .picks li:last-child { border-bottom: 1px solid var(--rule); }
 .picks button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 17px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .picks b { font-weight: 500; font-size: 1.22rem; letter-spacing: -.015em; transition: color .25s; } .picks span { flex: none; color: var(--ash); font-size: .94rem; white-space: nowrap; font-variant-numeric: tabular-nums; }

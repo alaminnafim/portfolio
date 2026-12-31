@@ -8,7 +8,7 @@ The portfolio site of Al Amin Khan Nafim, mechanical design engineer.
 
 ## What's on it
 
-- Six SolidWorks projects in 3D. Drag to turn a model, then use the slider to cut it open or take it apart.
+- Seven SolidWorks projects in 3D. Drag to turn a model, then use the slider to cut it open or take it apart.
 - Undergraduate thesis on a shell and plate heat exchanger.
 - Experience, education, certificates and a CV to download.
 
